@@ -1,8 +1,10 @@
 #include <stddef.h>
 #include <stdio.h>
-#include <stdlib.h>
+// #include <stdlib.h>
 #include <string.h>
 #include "token.h"
+#include "lexer.h"
+#include "file.h"
 
 const char *tokens[] = {"if", "else", "const", "mut", "=", ";", "+",
                         "-",  "/",    "*",     "(",   ")", "{", "}"};
@@ -34,172 +36,145 @@ char *get_ident_type(char *buffer) {
   return "identifier";
 }
 
-int is_whitespace(char character) {
-  switch (character) {
-  case ' ':
-  case '\n':
-  case '\t':
-    return 1;
-  default:
-    return 0;
-  };
-}
-// Return the allocated buffer directly instead of modifying a parameter
-char *load_file(const char *filename) {
-  FILE *fp = fopen(filename, "rb");
-  if (fp == NULL) {
-    perror("Failed to open file");
-    return NULL;
-  }
+// int is_whitespace(char character) {
+//   switch (character) {
+//   case ' ':
+//   case '\n':
+//   case '\t':
+//     return 1;
+//   default:
+//     return 0;
+//   };
+// }
 
-  // Find the size of the file
-  fseek(fp, 0, SEEK_END);
-  long length = ftell(fp);
-  rewind(fp);
 
-  // Allocate memory for the file contents + 1 byte for the null terminator
-  // ('\0')
-  char *buffer = malloc(length + 1);
-  if (buffer == NULL) {
-    fclose(fp);
-    return NULL;
-  }
+// int match_string(char *str, int *cursor, Token *token) {
+//   int loop = 0;
+//   int checkpoint = *cursor;
 
-  // Read the file into the buffer and null-terminate it
-  size_t read_size = fread(buffer, 1, length, fp);
-  buffer[read_size] = '\0';
+//   char buffer[256];
+//   int len = 0;
 
-  fclose(fp);
-  return buffer;
-}
+//   while (1) {
+//     loop++;
 
-int match_string(char *str, int *cursor, Token *token) {
-  int loop = 0;
-  int checkpoint = *cursor;
+//     if (loop > 20) {
+//       printf("Infinite loop during string matching");
+//       exit(1);
+//     }
 
-  char buffer[256];
-  int len = 0;
+//     (*cursor)++;
 
-  while (1) {
-    loop++;
+//     if (str[*cursor] == '"') {
+//       (*cursor)++;
+//       break;
+//     }
 
-    if (loop > 20) {
-      printf("Infinite loop during string matching");
-      exit(1);
-    }
+//     if (str[*cursor] == '\0') {
+//       *cursor = checkpoint;
+//       return 1;
+//     }
 
-    (*cursor)++;
+//     buffer[len++] = str[*cursor];
+//   }
 
-    if (str[*cursor] == '"') {
-      (*cursor)++;
-      break;
-    }
+//   buffer[len] = '\0';
 
-    if (str[*cursor] == '\0') {
-      *cursor = checkpoint;
-      return 1;
-    }
+//   *token = (Token){.start = checkpoint, .type = "string"};
+//   strcpy(token->lexeme, buffer);
 
-    buffer[len++] = str[*cursor];
-  }
+//   return 0;
+// }
 
-  buffer[len] = '\0';
+// int match_number() {}
 
-  *token = (Token){.start = checkpoint, .type = "string"};
-  strcpy(token->lexeme, buffer);
+// void match_whitespace(char *str, int *cursor) {
+//   while (1) {
+//     if (!is_whitespace(str[*cursor])) {
+//       break;
+//     }
+//     (*cursor)++;
+//   }
+// }
 
-  return 0;
-}
+// int match_ident(char *str, int *cursor, Token *token) {
+//   int loop = 0;
+//   int checkpoint = *cursor;
+//   char buffer[256];
+//   int len = 0;
 
-int match_number() {}
+//   while (1) {
+//     loop++;
 
-void match_whitespace(char *str, int *cursor) {
-  while (1) {
-    if (!is_whitespace(str[*cursor])) {
-      break;
-    }
-    (*cursor)++;
-  }
-}
+//     if (str[*cursor] == '\0') {
+//       printf("Unexpected EOF: %s\n", buffer);
+//       exit(1);
+//     }
 
-int match_ident(char *str, int *cursor, Token *token) {
-  int loop = 0;
-  int checkpoint = *cursor;
-  char buffer[256];
-  int len = 0;
+//     buffer[len++] = str[*cursor];
+//     buffer[len] = '\0';
 
-  while (1) {
-    loop++;
+//     (*cursor)++;
 
-    if (str[*cursor] == '\0') {
-      printf("Unexpected EOF: %s\n", buffer);
-      exit(1);
-    }
+//     if (loop > 100) {
+//       printf("Infinite loop inside ident matcher\n");
+//       exit(1);
+//     }
 
-    buffer[len++] = str[*cursor];
-    buffer[len] = '\0';
+//     if (is_whitespace(str[*cursor]) || is_reserved(buffer)) {
+//       token->start = checkpoint;
+//       strcpy(token->type, get_ident_type(buffer));
+//       strcpy(token->lexeme, buffer);
+//       return 0;
+//     }
+//   }
 
-    (*cursor)++;
+//   *cursor = checkpoint;
+//   return 1;
+// }
 
-    if (loop > 100) {
-      printf("Infinite loop inside ident matcher\n");
-      exit(1);
-    }
+// int match(char *str, int *cursor, Token *token) {
+//   match_whitespace(str, cursor);
+//   printf("%c\n", str[*cursor]);
 
-    if (is_whitespace(str[*cursor]) || is_reserved(buffer)) {
-      token->start = checkpoint;
-      strcpy(token->type, get_ident_type(buffer));
-      strcpy(token->lexeme, buffer);
-      return 0;
-    }
-  }
+//   if (str[*cursor] == '"') {
+//     return match_string(str, cursor, token);
+//   }
 
-  *cursor = checkpoint;
-  return 1;
-}
+//   return match_ident(str, cursor, token);
+// }
 
-int match(char *str, int *cursor, Token *token) {
-  match_whitespace(str, cursor);
-  printf("%c\n", str[*cursor]);
+// void lex(const char *filename) {
+//   char *contents = load_file(filename);
+//   if (contents == NULL) {
+//     return;
+//   }
 
-  if (str[*cursor] == '"') {
-    return match_string(str, cursor, token);
-  }
+//   Token tokens[256];
+//   int count = 0;
+//   int cursor = 0;
 
-  return match_ident(str, cursor, token);
-}
+//   int loop = 0;
 
-void lex(const char *filename) {
-  char *contents = load_file(filename);
-  if (contents == NULL) {
-    return;
-  }
+//   while (cursor < strlen(contents) - 1) {
+//     loop++;
+//     Token tok;
 
-  Token tokens[256];
-  int count = 0;
-  int cursor = 0;
+//     if (loop > 1000) {
+//       printf("Infinite loop\n");
+//       exit(1);
+//     }
 
-  int loop = 0;
+//     match(contents, &cursor, &tok);
+//     tokens[count++] = tok;
+//   }
 
-  while (cursor < strlen(contents) - 1) {
-    loop++;
-    Token tok;
+//   for (int i; i < count; i++) {
+//     print_token(tokens[i]);
+//   }
 
-    if (loop > 1000) {
-      printf("Infinite loop\n");
-      exit(1);
-    }
-
-    match(contents, &cursor, &tok);
-    tokens[count++] = tok;
-  }
-
-  for (int i; i < count; i++) {
-    print_token(tokens[i]);
-  }
-
-  free(contents);
-}
+//   free(contents);
+// }
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
@@ -208,7 +183,8 @@ int main(int argc, char *argv[]) {
   }
 
   const char *file = argv[1];
-  lex(file);
+  char *input = load_file(file);
+  lex(input);
 
   return 0;
 }
