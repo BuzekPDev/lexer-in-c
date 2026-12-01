@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "token.h"
 
 const char *tokens[] = {"if", "else", "const", "mut", "=", ";", "+",
                         "-",  "/",    "*",     "(",   ")", "{", "}"};
@@ -9,16 +10,6 @@ const char *tokens[] = {"if", "else", "const", "mut", "=", ";", "+",
 const int tokens_count = sizeof(tokens) / sizeof(tokens[0]);
 const int longest_token_size = 5;
 
-struct Token {
-  char type[256];
-  char value[256];
-  int start;
-};
-
-void print_token(struct Token token) {
-  printf("{\n\ttype:\t\"%s\",\n\tstart:\t%d,\n\tvalue:\t\"%s\"\n}\n",
-         token.type, token.start, token.value);
-}
 
 int is_reserved(char *buffer) {
   if (strlen(buffer) > longest_token_size) {
@@ -82,7 +73,7 @@ char *load_file(const char *filename) {
   return buffer;
 }
 
-int match_string(char *str, int *cursor, struct Token *token) {
+int match_string(char *str, int *cursor, Token *token) {
   int loop = 0;
   int checkpoint = *cursor;
 
@@ -110,13 +101,12 @@ int match_string(char *str, int *cursor, struct Token *token) {
     }
 
     buffer[len++] = str[*cursor];
-    printf("%d\n", *cursor);
   }
 
   buffer[len] = '\0';
 
-  *token = (struct Token){.start = checkpoint, .type = "string"};
-  strcpy(token->value, buffer);
+  *token = (Token){.start = checkpoint, .type = "string"};
+  strcpy(token->lexeme, buffer);
 
   return 0;
 }
@@ -132,7 +122,7 @@ void match_whitespace(char *str, int *cursor) {
   }
 }
 
-int match_ident(char *str, int *cursor, struct Token *token) {
+int match_ident(char *str, int *cursor, Token *token) {
   int loop = 0;
   int checkpoint = *cursor;
   char buffer[256];
@@ -159,7 +149,7 @@ int match_ident(char *str, int *cursor, struct Token *token) {
     if (is_whitespace(str[*cursor]) || is_reserved(buffer)) {
       token->start = checkpoint;
       strcpy(token->type, get_ident_type(buffer));
-      strcpy(token->value, buffer);
+      strcpy(token->lexeme, buffer);
       return 0;
     }
   }
@@ -168,7 +158,7 @@ int match_ident(char *str, int *cursor, struct Token *token) {
   return 1;
 }
 
-int match(char *str, int *cursor, struct Token *token) {
+int match(char *str, int *cursor, Token *token) {
   match_whitespace(str, cursor);
   printf("%c\n", str[*cursor]);
 
@@ -185,7 +175,7 @@ void lex(const char *filename) {
     return;
   }
 
-  struct Token tokens[256];
+  Token tokens[256];
   int count = 0;
   int cursor = 0;
 
@@ -193,7 +183,7 @@ void lex(const char *filename) {
 
   while (cursor < strlen(contents) - 1) {
     loop++;
-    struct Token tok;
+    Token tok;
 
     if (loop > 1000) {
       printf("Infinite loop\n");
