@@ -31,6 +31,7 @@ typedef struct {
 TokenArray token_array();
 void tokarr_push(TokenArray *arr, Token tok);
 void tokarr_free(TokenArray *arr);
+void tokarr_size(TokenArray *arr);
 
 void print_token(Token token);
 
