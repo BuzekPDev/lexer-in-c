@@ -2,6 +2,7 @@
 #include <stdio.h>
 // #include <stdlib.h>
 #include <string.h>
+#include "input.h"
 #include "token.h"
 #include "lexer.h"
 #include "file.h"
@@ -183,8 +184,9 @@ int main(int argc, char *argv[]) {
   }
 
   const char *file = argv[1];
-  char *input = load_file(file);
-  lex(input);
+  char *str = load_file(file);
+  Input input = input_from_string(str);
+  lex(&input);
 
   return 0;
 }
