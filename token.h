@@ -17,7 +17,7 @@ typedef enum {
 } TokenType;
 
 typedef struct {
-  char type[256];
+  char type[16];
   char lexeme[256];
   int start;
 } Token;

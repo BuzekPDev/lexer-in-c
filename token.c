@@ -40,6 +40,7 @@ void print_token(Token token) {
 
 void tokarr_push(TokenArray *arr, Token tok) {
     if (arr->count == arr->capacity) {
+        // allocate cap*2
         int new_cap = arr->count == 0 ? 16 : arr->count*2;
 
         if (new_cap > arr->capacity) {
@@ -57,6 +58,16 @@ void tokarr_push(TokenArray *arr, Token tok) {
     }
 
     arr->items[arr->count++] = tok;
+}
+
+void tokarr_size(TokenArray *arr) {
+    Token *tmp = reallocarray(arr->items, arr->count, sizeof(arr->items[0]));
+
+    if (tmp == NULL) {
+        panic("Realloc failed");
+    }
+
+    arr->items = tmp;
 }
 
 void tokarr_free(TokenArray *arr) {
