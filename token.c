@@ -76,6 +76,7 @@ void tokarr_size(TokenArray *arr) {
     }
 
     arr->items = tmp;
+    arr->capacity = arr->count;
 }
 
 void tokarr_free(TokenArray *arr) {
