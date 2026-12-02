@@ -28,6 +28,7 @@ typedef struct {
     size_t capacity;
 } TokenArray;
 
+TokenArray token_array();
 void tokarr_push(TokenArray *arr, Token tok);
 void tokarr_free(TokenArray *arr);
 

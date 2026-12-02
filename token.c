@@ -38,6 +38,14 @@ void print_token(Token token) {
          token.type, token.start, token.lexeme);
 }
 
+TokenArray token_array() {
+    return (TokenArray) {
+        .items = NULL,
+        .capacity = 0,
+        .count = 0,
+    };
+}
+
 void tokarr_push(TokenArray *arr, Token tok) {
     if (arr->count == arr->capacity) {
         // allocate cap*2
