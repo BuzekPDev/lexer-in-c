@@ -1,5 +1,6 @@
 #include "lexer.h"
 #include "token.h"
+#include "input.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,13 +43,13 @@ int is_operator(char *c) {
   return 0;
 }
 
-Token match_string(char *input, int *cursor) {
+Token match_string(Input *input) {
   char buffer[256] = {"\""};
   int len = 1;
   char c;
 
   int loop = 0;
-  (*cursor)++;
+  input->cursor++;
 
   while (1) {
     loop++;
@@ -59,13 +60,13 @@ Token match_string(char *input, int *cursor) {
       exit(1);
     }
 
-    c = input[*cursor];
+    c = input->data[input->cursor];
     buffer[len++] = c;
-    (*cursor)++;
+    input->cursor++;
 
     if (is_eof(&c)) {
       return (Token){
-          .lexeme = "Unexpected EOF", .start = *cursor - len, .type = "ER"};
+          .lexeme = "Unexpected EOF", .start = input->cursor - len, .type = "ER"};
     }
 
     if (is_quote(&c)) {
@@ -75,20 +76,20 @@ Token match_string(char *input, int *cursor) {
 
   buffer[len] = '\0';
 
-  Token tok = (Token){.type = "string", .start = *cursor - len};
+  Token tok = (Token){.type = "string", .start = input->cursor - len};
   strcpy(tok.lexeme, buffer);
 
   return tok;
 }
 
-Token match_integer(char *input, int *cursor) {
+Token match_integer(Input *input) {
   Token tok;
 
   return tok;
 }
 
-Token match_identifier(char *input, int *cursor) {
-  int start = *cursor;
+Token match_identifier(Input *input) {
+  int start = input->cursor;
   char buffer[256];
   int len = 0;
   char c;
@@ -102,7 +103,7 @@ Token match_identifier(char *input, int *cursor) {
       exit(1);
     }
 
-    c = input[*cursor];
+    c = input->data[input->cursor];
 
     if (is_whitespace(&c)) {
       break;
@@ -117,7 +118,7 @@ Token match_identifier(char *input, int *cursor) {
     }
 
     buffer[len++] = c;
-    (*cursor)++;
+    input->cursor++;
   }
 
   buffer[len] = '\0';
@@ -135,27 +136,26 @@ Token match_identifier(char *input, int *cursor) {
   return tok;
 }
 
-Token match(char *input, int *cursor) {
+Token match(Input *input) {
   char c[2];
-  c[0] = input[*cursor];
+  c[0] = input->data[input->cursor];
   c[1] = '\0';
 
   if (is_quote(c)) {
-    return match_string(input, cursor);
+    return match_string(input);
   }
 
   if (is_operator(c)) {
-    Token tok = {.start = *cursor, .type = "operator", .lexeme = *c};
-    (*cursor)++;
+    Token tok = {.start = input->cursor++, .type = "operator", .lexeme = *c};
     return tok;
   }
 
-  return match_identifier(input, cursor);
+  return match_identifier(input);
 
   // return (Token){.type = "ER", .lexeme = "ERRRRRR", .start = (*cursor)++};
 }
 
-void lex(char *input) {
+void lex(Input *input) {
   if (input == NULL) {
     printf("Invalid input");
     exit(1);
@@ -163,11 +163,9 @@ void lex(char *input) {
 
   TokenArray tokens = token_array();
 
-  int cursor = 0;
-
   // loop protection
   int loop = 0;
-  while (cursor < strlen(input)) {
+  while (input->cursor < input->size) {
     loop++;
 
     if (loop > 100) {
@@ -175,17 +173,16 @@ void lex(char *input) {
       exit(1);
     }
 
-    if (is_eof(&input[cursor])) {
+    if (is_eof(&input->data[input->cursor])) {
       break;
     }
 
-    if (is_whitespace(&input[cursor])) {
-      cursor++;
+    if (is_whitespace(&input->data[input->cursor])) {
+      input->cursor++;
       continue;
     }
 
-    Token tok = match(input, &cursor);
-    // tokens[count++] = tok;
+    Token tok = match(input);
     tokarr_push(&tokens, tok);
   }
 

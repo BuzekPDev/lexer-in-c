@@ -1,4 +1,5 @@
 #include "token.h"
+#include "input.h"
 
 #ifndef LEXER_H
 #define LEXER_H
@@ -9,14 +10,14 @@ int is_digit(char *c);
 int is_whitespace(char *c);
 int is_identifier(char *c);
 
-Token match_string(char *input, int *cursor);
-Token match_identifier(char *input, int *cursor);
-Token match_integer(char *input, int *cursor);
+Token match_string(Input *input);
+Token match_identifier(Input *input);
+Token match_integer(Input *input);
 
 int exit_on_null(Token *token, char *message);
 
-Token match(char *input, int *cursor);
+Token match(Input *input);
 
-void lex(char *input);
+void lex(Input *input);
 
 #endif
