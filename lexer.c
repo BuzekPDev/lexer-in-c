@@ -20,7 +20,8 @@ int is_whitespace(char *c) {
 };
 
 // TODO: implement a hash map
-// bit packing into uint64 may suffice (enumerate the ints eg. Keyword.IF == packed)
+// bit packing into uint64 may suffice (enumerate the ints eg. Keyword.IF ==
+// packed)
 int is_keyword(char *c) {
   for (int i = 0; i < keyword_count; i++) {
     if (strcmp(c, keywords[i]) == 0) {
@@ -33,7 +34,7 @@ int is_keyword(char *c) {
 
 int is_operator(char *c) {
   for (int i = 0; i < operator_count; i++) {
-    if (strcmp(operators[i], c)) {
+    if (strcmp(operators[i], c) == 0) {
       return 1;
     }
   }
@@ -115,7 +116,7 @@ Token match_identifier(char *input, int *cursor) {
       break;
     }
 
-    buffer[len++] = input[*cursor];
+    buffer[len++] = c;
     (*cursor)++;
   }
 
@@ -135,25 +136,23 @@ Token match_identifier(char *input, int *cursor) {
 }
 
 Token match(char *input, int *cursor) {
-  if (is_quote(&input[*cursor])) {
+  char c[2];
+  c[0] = input[*cursor];
+  c[1] = '\0';
+
+  if (is_quote(c)) {
     return match_string(input, cursor);
   }
 
-  if (is_operator(&input[*cursor])) {
-    char c[2];
-    c[0] = input[*cursor];
-    c[1] = '\0';
-
-    Token tok = {.start = *cursor, .type = "operator", .lexeme = *c };
-
+  if (is_operator(c)) {
+    Token tok = {.start = *cursor, .type = "operator", .lexeme = *c};
     (*cursor)++;
-
     return tok;
   }
 
   return match_identifier(input, cursor);
 
-  return (Token){.type = "ER", .lexeme = "ERRRRRR", .start = (*cursor)++};
+  // return (Token){.type = "ER", .lexeme = "ERRRRRR", .start = (*cursor)++};
 }
 
 void lex(char *input) {
@@ -187,7 +186,6 @@ void lex(char *input) {
     }
 
     Token tok = match(input, &cursor);
-
     tokens[count++] = tok;
   }
 
