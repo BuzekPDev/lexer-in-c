@@ -22,17 +22,14 @@ typedef struct {
   int start;
 } Token;
 
+typedef struct {
+    Token *items;
+    size_t count;
+    size_t capacity;
+} TokenArray;
 
-// int add_token(Token tok);
-
-// typedef struct {
-//     Token *items;
-//     size_t count;
-//     size_t capacity;
-// } TokenArray;
-
-// int tokarr_push(TokenArray arr, Token tok);
-// int tokarr_free(TokenArray arr);
+void tokarr_push(TokenArray *arr, Token tok);
+void tokarr_free(TokenArray *arr);
 
 void print_token(Token token);
 

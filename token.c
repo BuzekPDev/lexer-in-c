@@ -1,5 +1,7 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "token.h"
+#include "panic.h"
 
 const char* keywords[9] = {
     "if",
@@ -36,7 +38,30 @@ void print_token(Token token) {
          token.type, token.start, token.lexeme);
 }
 
-// int tokarr_push(TokenArray arr, Token tok) {
+void tokarr_push(TokenArray *arr, Token tok) {
+    if (arr->count == arr->capacity) {
+        int new_cap = arr->count == 0 ? 16 : arr->count*2;
 
-// }
-// int tokarr_free(TokenArray arr);
+        if (new_cap > arr->capacity) {
+            panic("Integer overflow");
+        }
+
+        Token *tmp = reallocarray(arr->items, new_cap, sizeof(tok));
+
+        if (tmp == NULL) {
+            panic("Realloc failed");
+        }
+
+        arr->items = tmp;
+        arr->capacity = new_cap;
+    }
+
+    arr->items[arr->count++] = tok;
+}
+
+void tokarr_free(TokenArray *arr) {
+    free(arr->items);
+    arr->items = NULL;
+    arr->count = 0;
+    arr->capacity = 0;
+};
