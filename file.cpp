@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "file.h"
+#include "file.hpp"
 
 char *load_file(const char *filename) {
   FILE *fp = fopen(filename, "rb");
@@ -16,7 +16,7 @@ char *load_file(const char *filename) {
 
   // Allocate memory for the file contents + 1 byte for the null terminator
   // ('\0')
-  char *buffer = malloc(length + 1);
+  char *buffer = (char*) malloc(length + 1);
   if (buffer == NULL) {
     fclose(fp);
     return NULL;

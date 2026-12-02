@@ -1,5 +1,5 @@
-#include "token.h"
-#include "input.h"
+#include "token.hpp"
+#include "input.hpp"
 
 #ifndef LEXER_H
 #define LEXER_H

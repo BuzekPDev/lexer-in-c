@@ -1,10 +1,9 @@
-#include "lexer.h"
-#include "input.h"
-#include "token.h"
-#include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "lexer.hpp"
+#include "input.hpp"
+#include "token.hpp"
+#include <cctype>
+#include <cstdlib>
+#include <cstring>
 
 int is_eof(char c) { return c == '\0'; };
 int is_quote(char c) { return c == '"'; };
@@ -64,9 +63,11 @@ Token match_string(Input *input) {
     input->cursor++;
 
     if (is_eof(c)) {
-      return (Token){.lexeme = "Unexpected EOF",
-                     .start = input->cursor - len,
-                     .type = "ER"};
+      return (Token){
+          .type = "ER",
+          .lexeme = "Unexpected EOF",
+          .start = input->cursor - len
+      };
     }
 
     if (is_quote(c)) {
@@ -109,8 +110,8 @@ Token match_integer(Input *input) {
   buffer[len] = '\0';
 
   Token tok = {
-      .start = input->cursor - len,
       .type = "integer",
+      .start = input->cursor - len,
   };
 
   strcpy(tok.lexeme, buffer);
@@ -180,7 +181,11 @@ Token match(Input *input) {
   }
 
   if (is_operator(*c)) {
-    return (Token){.start = input->cursor++, .type = "operator", .lexeme = *c};
+    return {
+        .type = "operator",
+        .lexeme = { *c },
+        .start = input->cursor++,
+    };
   }
 
   return match_identifier(input);

@@ -1,14 +1,14 @@
-CC = gcc
-CFLAGS = -g -MMD -MP
+CXX = g++
+CXXFLAGS = -std=c++20 -g -MMD -MP
 #-Wall -Wextra
 TARGET = program
 BUILD_DIR = build
 
-# Recursively find all .c files in current directory and subdirectories
-SRCS := $(shell find . -name '*.c')
+# Recursively find all .cpp files in current directory and subdirectories
+SRCS := $(shell find . -name '*.cpp')
 
-# Map ./path/file.c -> build/path/file.o and build/path/file.d
-OBJS := $(SRCS:./%.c=$(BUILD_DIR)/%.o)
+# Map ./path/file.cpp -> build/path/file.o and build/path/file.d
+OBJS := $(SRCS:./%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
 # Default rule: build the executable
@@ -19,12 +19,12 @@ clear:
 
 # Link all object files into the final binary
 $(TARGET): $(OBJS)
-	$(CC) $(OBJS) -o $@
+	$(CXX) $(OBJS) -o $@
 
-# Compile each .c file into build/ and create subdirectories automatically
-$(BUILD_DIR)/%.o: %.c
+# Compile each .cpp file into build/ and create subdirectories automatically
+$(BUILD_DIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 # Include auto-generated header dependency files
 -include $(DEPS)

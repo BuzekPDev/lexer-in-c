@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "panic.h"
+#include "panic.hpp"
 
-void panic(char *message) {
+void panic(const char *message) {
     printf("%s", message);
     exit(1);
 }
