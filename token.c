@@ -51,7 +51,7 @@ void tokarr_push(TokenArray *arr, Token tok) {
         // allocate cap*2
         int new_cap = arr->count == 0 ? 16 : arr->count*2;
 
-        if (new_cap > arr->capacity) {
+        if (new_cap < arr->capacity) {
             panic("Integer overflow");
         }
 
