@@ -1,18 +1,18 @@
 #include <stddef.h>
 #include <stdio.h>
 // #include <stdlib.h>
-#include <string.h>
-#include "input.h"
-#include "token.h"
-#include "lexer.h"
 #include "file.h"
+#include "input.h"
+#include "lexer.h"
+#include "token.h"
+#include <string.h>
+
 
 const char *tokens[] = {"if", "else", "const", "mut", "=", ";", "+",
                         "-",  "/",    "*",     "(",   ")", "{", "}"};
 
 const int tokens_count = sizeof(tokens) / sizeof(tokens[0]);
 const int longest_token_size = 5;
-
 
 int is_reserved(char *buffer) {
   if (strlen(buffer) > longest_token_size) {
@@ -47,7 +47,6 @@ char *get_ident_type(char *buffer) {
 //     return 0;
 //   };
 // }
-
 
 // int match_string(char *str, int *cursor, Token *token) {
 //   int loop = 0;
@@ -186,7 +185,11 @@ int main(int argc, char *argv[]) {
   const char *file = argv[1];
   char *str = load_file(file);
   Input input = input_from_string(str);
-  lex(&input);
+  TokenArray tokens = lex(&input);
+
+  for (int i = 0; i < tokens.count; i++) {
+    print_token(tokens.items[i]);
+  }
 
   return 0;
 }
