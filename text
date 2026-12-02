@@ -1,1 +1,4 @@
 const var = "str";
+const var2 = "new_string";
+const var3 = "str_3";
+const var4 = 123;
