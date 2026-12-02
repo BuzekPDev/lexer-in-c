@@ -161,8 +161,7 @@ void lex(char *input) {
     exit(1);
   }
 
-  Token tokens[256];
-  int count = 0;
+  TokenArray tokens = token_array();
 
   int cursor = 0;
 
@@ -186,10 +185,13 @@ void lex(char *input) {
     }
 
     Token tok = match(input, &cursor);
-    tokens[count++] = tok;
+    // tokens[count++] = tok;
+    tokarr_push(&tokens, tok);
   }
 
-  for (int i = 0; i < count; i++) {
-    print_token(tokens[i]);
+  for (int i = 0; i < tokens.count; i++) {
+    print_token(tokens.items[i]);
   }
+
+  tokarr_free(&tokens);
 }
